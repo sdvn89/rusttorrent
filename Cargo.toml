@@ -2,7 +2,7 @@
 name = "rust-torrent"
 version = "0.0.1"
 edition = "2024"
-description = "Lightweight native Windows BitTorrent client built with Rust, egui, and librqbit"
+description = "Lightweight native BitTorrent client for Windows, macOS, and Linux built with Rust, egui, and librqbit"
 
 [dependencies]
 eframe = "0.38"

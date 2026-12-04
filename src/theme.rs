@@ -198,15 +198,46 @@ pub fn apply_mac_theme(ctx: &egui::Context, mode: ThemeMode) {
 }
 
 pub fn setup_fonts(ctx: &egui::Context) {
-    let ui_candidates = [
+    #[cfg(target_os = "windows")]
+    let ui_candidates: &[&str] = &[
         r"C:\Windows\Fonts\SegUIVar.ttf",
         r"C:\Windows\Fonts\segoeui.ttf",
         r"C:\Windows\Fonts\arial.ttf",
         r"C:\Windows\Fonts\tahoma.ttf",
     ];
-    let mono_candidates = [
+    #[cfg(target_os = "macos")]
+    let ui_candidates: &[&str] = &[
+        "/System/Library/Fonts/SFNS.ttf",
+        "/System/Library/Fonts/SFNSText.ttf",
+        "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
+        "/System/Library/Fonts/HelveticaNeue.ttc",
+        "/Library/Fonts/Arial.ttf",
+    ];
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    let ui_candidates: &[&str] = &[
+        "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+        "/usr/share/fonts/noto/NotoSans-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/TTF/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    ];
+
+    #[cfg(target_os = "windows")]
+    let mono_candidates: &[&str] = &[
         r"C:\Windows\Fonts\consola.ttf",
         r"C:\Windows\Fonts\lucon.ttf",
+    ];
+    #[cfg(target_os = "macos")]
+    let mono_candidates: &[&str] = &[
+        "/System/Library/Fonts/SFNSMono.ttf",
+        "/System/Library/Fonts/Menlo.ttc",
+    ];
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    let mono_candidates: &[&str] = &[
+        "/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+        "/usr/share/fonts/TTF/DejaVuSansMono.ttf",
     ];
 
     let mut fonts = FontDefinitions::default();
@@ -216,9 +247,9 @@ pub fn setup_fonts(ctx: &egui::Context) {
         if let Ok(bytes) = std::fs::read(path) {
             fonts
                 .font_data
-                .insert("win_ui".to_owned(), Arc::new(FontData::from_owned(bytes)));
+                .insert("sys_ui".to_owned(), Arc::new(FontData::from_owned(bytes)));
             if let Some(fam) = fonts.families.get_mut(&FontFamily::Proportional) {
-                fam.insert(0, "win_ui".to_owned());
+                fam.insert(0, "sys_ui".to_owned());
             }
             loaded_ui = true;
             break;
@@ -230,9 +261,9 @@ pub fn setup_fonts(ctx: &egui::Context) {
         if let Ok(bytes) = std::fs::read(path) {
             fonts
                 .font_data
-                .insert("win_mono".to_owned(), Arc::new(FontData::from_owned(bytes)));
+                .insert("sys_mono".to_owned(), Arc::new(FontData::from_owned(bytes)));
             if let Some(fam) = fonts.families.get_mut(&FontFamily::Monospace) {
-                fam.insert(0, "win_mono".to_owned());
+                fam.insert(0, "sys_mono".to_owned());
             }
             loaded_mono = true;
             break;
@@ -242,7 +273,7 @@ pub fn setup_fonts(ctx: &egui::Context) {
     if loaded_ui
         && let Some(fam) = fonts.families.get_mut(&FontFamily::Monospace)
     {
-        fam.push("win_ui".to_owned());
+        fam.push("sys_ui".to_owned());
     }
 
     if loaded_ui || loaded_mono {
