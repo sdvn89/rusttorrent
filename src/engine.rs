@@ -283,7 +283,7 @@ fn build_session_options(settings: &AppSettings, listen_port: Option<u16>) -> Se
             folder: Some(session_dir),
         }),
         listen,
-        client_name_and_version: Some("RustTorrent 0.1.0".to_owned()),
+        client_name_and_version: Some(concat!("RustTorrent ", env!("CARGO_PKG_VERSION")).to_owned()),
         ..Default::default()
     };
 
