@@ -1,0 +1,26 @@
+[package]
+name = "rust-torrent"
+version = "0.1.0"
+edition = "2024"
+description = "Lightweight native Windows BitTorrent client built with Rust, egui, and librqbit"
+
+[dependencies]
+eframe = "0.38"
+egui_extras = "0.38"
+librqbit = { version = "9.1", default-features = false, features = ["default-tls"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+bytes = "1"
+directories = "6"
+rfd = "0.18"
+open = "5"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = true
